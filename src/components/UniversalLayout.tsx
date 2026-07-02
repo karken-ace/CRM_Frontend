@@ -1,8 +1,20 @@
 import React, { createContext, useContext, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useAgent } from '../contexts/AgentContext';
+import { apiService } from '../services/api';
 import LayoutModeToggle from './LayoutModeToggle';
 import '../styles/universal.css';
+
+/** "Synced X min ago" from an ISO timestamp. */
+function syncedLabel(iso: string | null | undefined): string {
+  if (!iso) return 'Awaiting first sync';
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return 'Synced just now';
+  if (mins < 60) return `Synced ${mins} min ago`;
+  const hrs = Math.round(mins / 60);
+  return `Synced ${hrs} hr${hrs === 1 ? '' : 's'} ago`;
+}
 
 interface Props { children: React.ReactNode; }
 
@@ -43,6 +55,13 @@ const UniversalLayout: React.FC<Props> = ({ children }) => {
 
   const activeKey = NAV.find(n => n.path === location.pathname)?.key ?? 'today';
   const [title, sub] = TITLES[location.pathname] ?? TITLES['/u/today'];
+
+  // Sync freshness pill — shares cache with the Today page's last_7d query.
+  const syncQuery = useQuery({
+    queryKey: ['portfolio', 'kpis', 'last_7d'],
+    queryFn: () => apiService.getPortfolioKpis('last_7d'),
+    refetchInterval: 60_000,
+  });
 
   const scopeTxt = useMemo(() => {
     if (location.pathname !== '/u/today') return null;
@@ -93,7 +112,7 @@ const UniversalLayout: React.FC<Props> = ({ children }) => {
             <div className="sub">{sub}</div>
           </div>
           <div className="u-spacer" />
-          <span className="u-pill"><span className="dot" />Synced live</span>
+          <span className="u-pill"><span className="dot" />{syncedLabel(syncQuery.data?.synced_at)}</span>
           <select
             className="u-acct-filter"
             value={acct}

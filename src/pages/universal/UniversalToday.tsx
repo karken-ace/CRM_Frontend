@@ -12,13 +12,31 @@ const PERIODS: { key: PortfolioPeriod; label: string; note: string }[] = [
 ];
 
 function fmtCurrency(n: number): string {
-  return '€' + n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  return '€' + Math.round(n).toLocaleString('en-US');
+}
+function fmtCurrency2(n: number): string {
+  return n > 0 ? '€' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
 }
 function fmtNumber(n: number): string {
   return n.toLocaleString('en-US', { maximumFractionDigits: 0 });
 }
 function fmtRoas(n: number): string {
   return n > 0 ? `${n.toFixed(2)}×` : '—';
+}
+
+/** Percent delta between current and previous, with the arrow + up/down class
+ *  the design uses. `lowerIsBetter` flips the good/bad colouring for cost
+ *  metrics (a falling cost-per-result is an improvement). */
+function delta(cur: number, prev: number, lowerIsBetter = false): { text: string; cls: 'up' | 'down' | 'flat' } {
+  if (!prev) return { text: cur ? '—' : '—', cls: 'flat' };
+  const pct = ((cur - prev) / Math.abs(prev)) * 100;
+  if (Math.abs(pct) < 0.05) return { text: '± 0.0%', cls: 'flat' };
+  const rising = pct > 0;
+  const good = lowerIsBetter ? !rising : rising;
+  return {
+    text: `${rising ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}%`,
+    cls: good ? 'up' : 'down',
+  };
 }
 
 const UniversalToday: React.FC = () => {
@@ -79,17 +97,21 @@ const UniversalToday: React.FC = () => {
               <div className="val">—</div>
             </div>
           ))
-        ) : (
-          <>
-            <Kpi hero label="Spend"        v={fmtCurrency(kpisQuery.data.kpis.spend)} />
-            <Kpi      label="Revenue"      v={fmtCurrency(kpisQuery.data.kpis.revenue)} />
-            <Kpi      label="Conversions"  v={fmtNumber(kpisQuery.data.kpis.conversions)} />
-            <Kpi      label="CPA"          v={fmtCurrency(kpisQuery.data.kpis.cpa)} />
-            <Kpi      label="Link clicks"  v={fmtNumber(kpisQuery.data.kpis.link_clicks)} />
-            <Kpi      label="CPC"          v={kpisQuery.data.kpis.cpc > 0 ? '€' + kpisQuery.data.kpis.cpc.toFixed(2) : '—'} />
-            <Kpi      label="ROAS"         v={fmtRoas(kpisQuery.data.kpis.roas)} />
-          </>
-        )}
+        ) : (() => {
+          const k = kpisQuery.data.kpis;
+          const p = kpisQuery.data.previous;
+          return (
+            <>
+              <Kpi hero label="Net profit"              v={fmtCurrency(k.net_profit)}          d={delta(k.net_profit, p.net_profit)} />
+              <Kpi      label="Revenue"                 v={fmtCurrency(k.revenue)}             d={delta(k.revenue, p.revenue)} />
+              <Kpi      label="Results"                 v={fmtNumber(k.results)}               d={delta(k.results, p.results)} />
+              <Kpi      label="Cost per result"         v={fmtCurrency2(k.cost_per_result)}    d={delta(k.cost_per_result, p.cost_per_result, true)} />
+              <Kpi      label="Registrations completed" v={fmtNumber(k.registrations)}         d={delta(k.registrations, p.registrations)} />
+              <Kpi      label="Cost per registration"   v={fmtCurrency2(k.cost_per_registration)} d={delta(k.cost_per_registration, p.cost_per_registration, true)} />
+              <Kpi      label="Results ROAS"            v={fmtRoas(k.roas)}                    d={delta(k.roas, p.roas)} />
+            </>
+          );
+        })()}
       </div>
 
       <div className="u-banner">
@@ -166,11 +188,12 @@ function renderActions(q: PortfolioQueueItem, act: (q: PortfolioQueueItem, label
   );
 }
 
-interface KpiProps { hero?: boolean; label: string; v: string; }
-const Kpi: React.FC<KpiProps> = ({ hero, label, v }) => (
+interface KpiProps { hero?: boolean; label: string; v: string; d?: { text: string; cls: 'up' | 'down' | 'flat' }; }
+const Kpi: React.FC<KpiProps> = ({ hero, label, v, d }) => (
   <div className={`u-kpi${hero ? ' hero' : ''}`}>
     <div className="label">{label}</div>
     <div className="val">{v}</div>
+    {d && <div className={`delta ${d.cls}`}>{d.text}</div>}
   </div>
 );
 

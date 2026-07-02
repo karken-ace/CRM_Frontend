@@ -462,6 +462,11 @@ class ApiService {
     return r.data;
   }
 
+  async getPortfolioTargets(): Promise<PortfolioTargetsResponse> {
+    const r = await this.api.get<PortfolioTargetsResponse>('/api/portfolio/targets');
+    return r.data;
+  }
+
   async getPortfolioActionQueue(): Promise<PortfolioActionQueueResponse> {
     const r = await this.api.post<PortfolioActionQueueResponse>('/api/portfolio/action-queue', {});
     return r.data;
@@ -498,15 +503,29 @@ export interface PortfolioAccount {
 export interface PortfolioAccountsResponse { accounts: PortfolioAccount[]; }
 
 export interface PortfolioKpis {
-  spend: number;
+  net_profit: number;
   revenue: number;
-  conversions: number;
-  cpa: number;
-  link_clicks: number;
-  cpc: number;
+  results: number;
+  cost_per_result: number;
+  registrations: number;
+  cost_per_registration: number;
   roas: number;
+  spend: number;
 }
-export interface PortfolioKpisResponse { period: PortfolioPeriod; kpis: PortfolioKpis; }
+export interface PortfolioKpisResponse {
+  period: PortfolioPeriod;
+  note: string;
+  synced_at: string | null;
+  kpis: PortfolioKpis;
+  previous: PortfolioKpis;
+}
+
+export interface PortfolioTarget { id: string; name: string; agent_id?: string; campaign_id?: string; }
+export interface PortfolioTargetsResponse {
+  accounts: { id: string; name: string; status: string }[];
+  campaigns: PortfolioTarget[];
+  adsets: PortfolioTarget[];
+}
 
 export interface PortfolioQueueItem {
   id: string;
