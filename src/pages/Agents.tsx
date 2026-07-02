@@ -29,6 +29,7 @@ const Agents: React.FC = () => {
     name: '',
     user_id: '',
     allowed_ip: '',
+    base_url: '',
   });
 
   // Backwards-compat shim — old fetchData() now just invalidates the shared cache.
@@ -42,6 +43,7 @@ const Agents: React.FC = () => {
       name: '',
       user_id: users.length > 0 ? users[0].id : '',
       allowed_ip: '',
+      base_url: '',
     });
     setError('');
     setOpen(true);
@@ -53,6 +55,7 @@ const Agents: React.FC = () => {
       name: '',
       user_id: users.length > 0 ? users[0].id : '',
       allowed_ip: '',
+      base_url: '',
     });
   };
 
@@ -69,6 +72,7 @@ const Agents: React.FC = () => {
         name: formData.name.trim(),
         user_id: formData.user_id || undefined,
         allowed_ip: formData.allowed_ip?.trim() || undefined,
+        base_url: formData.base_url?.trim() || undefined,
       };
 
       const response = await apiService.createAgent(agentData);
@@ -241,6 +245,21 @@ const Agents: React.FC = () => {
                   placeholder="Leave empty for any IP"
                 />
                 <p className="text-xs text-gray-400 mt-1">Comma-separated list of IP addresses</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Agent Base URL <span className="text-gray-400 font-normal">(required for remote VPS)</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.base_url}
+                  onChange={(e) => setFormData({ ...formData, base_url: e.target.value })}
+                  className="input"
+                  placeholder="http://AGENT_VPS_IP:9000"
+                />
+                <p className="text-xs text-gray-400 mt-1">
+                  URL where the backend reaches this agent's VPS. Leave empty only for a localhost agent.
+                </p>
               </div>
             </div>
 
