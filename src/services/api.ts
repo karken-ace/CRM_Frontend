@@ -458,7 +458,7 @@ class ApiService {
   }
 
   async getPortfolioKpis(period: PortfolioPeriod = 'last_7d'): Promise<PortfolioKpisResponse> {
-    const r = await this.api.get<PortfolioKpisResponse>(`/portfolio/kpis?period=${period}`);
+    const r = await this.api.get<PortfolioKpisResponse>(`/api/portfolio/kpis?period=${period}`);
     return r.data;
   }
 
