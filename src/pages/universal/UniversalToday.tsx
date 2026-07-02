@@ -42,7 +42,10 @@ function delta(cur: number, prev: number, lowerIsBetter = false): { text: string
 const UniversalToday: React.FC = () => {
   const { acct } = useUniversalScope();
   const queryClient = useQueryClient();
-  const [period, setPeriod] = useState<PortfolioPeriod>('today');
+  // Default to last_7d, not today: portfolio metrics are far more useful over a
+  // week, and accounts with sporadic/paused daily activity read as all-zero on
+  // a single day. Users can still switch to Today/Yesterday.
+  const [period, setPeriod] = useState<PortfolioPeriod>('last_7d');
   const [actingId, setActingId] = useState<string | null>(null);
 
   const kpisQuery = useQuery({
