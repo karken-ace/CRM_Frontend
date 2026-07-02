@@ -1,0 +1,330 @@
+/* ============================================================
+ * Universal-mode design tokens, ported from
+ * aces_universal_dashboard_2.html. Everything is scoped under
+ * .universal-app so the dark palette cannot bleed into the
+ * light shells (simple / complex).
+ * ========================================================== */
+
+/* ── reset (scoped) ───────────────────────────────────────── */
+.universal-app, .universal-app *, .universal-app *::before, .universal-app *::after {
+  box-sizing: border-box;
+}
+.universal-app *, .universal-app *::before, .universal-app *::after {
+  margin: 0;
+  padding: 0;
+}
+
+/* ── PALETTE ──────────────────────────────────────────────── */
+.universal-app {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel2: #1d212b;
+  --line: #2a2f3a;
+  --txt: #e8ebf0;
+  --muted: #9aa3b2;
+  --faint: #6b7382;
+  --accent: #5b8cff;
+  --accent2: #3a63d8;
+  --green: #27c093;
+  --green-bg: #10231d;
+  --amber: #f5b942;
+  --amber-bg: #241f10;
+  --red: #ff5d6c;
+  --red-bg: #2a1318;
+  --radius: 12px;
+
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  min-height: 100vh;
+}
+.universal-app button { font-family: inherit; cursor: pointer; }
+.universal-app input, .universal-app select { font-family: inherit; }
+.universal-app a { color: inherit; }
+
+/* ── SIDEBAR ─────────────────────────────────────────────── */
+.universal-app .u-side {
+  width: 212px; background: var(--panel); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+  flex-shrink: 0;
+}
+.universal-app .u-brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 14px; }
+.universal-app .u-logo {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), #9b6bff);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #fff;
+}
+.universal-app .u-brand b { font-size: 15px; letter-spacing: .3px; color: var(--txt); }
+.universal-app .u-brand span { display: block; font-size: 11px; color: var(--faint); font-weight: 500; }
+
+.universal-app .u-nav { padding: 8px; flex: 1; }
+.universal-app .u-nav button {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px;
+  color: var(--muted); font-weight: 500; margin-bottom: 2px; width: 100%;
+  background: transparent; border: none; text-align: left; font-size: 14px;
+}
+.universal-app .u-nav button:hover { background: var(--panel2); color: var(--txt); }
+.universal-app .u-nav button.active { background: var(--accent2); color: #fff; }
+.universal-app .u-nav .ico { width: 18px; text-align: center; font-size: 15px; }
+.universal-app .u-nav .badge {
+  margin-left: auto; background: var(--red); color: #fff; font-size: 11px; font-weight: 700;
+  border-radius: 20px; padding: 1px 7px;
+}
+
+.universal-app .u-side-foot {
+  padding: 14px 18px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--faint);
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+/* ── MAIN ────────────────────────────────────────────────── */
+.universal-app .u-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.universal-app .u-topbar {
+  display: flex; align-items: center; gap: 16px; padding: 16px 26px;
+  border-bottom: 1px solid var(--line); background: rgba(23, 26, 33, .6);
+  position: sticky; top: 0; z-index: 5; backdrop-filter: blur(8px);
+}
+.universal-app .u-topbar h1 { font-size: 18px; font-weight: 650; }
+.universal-app .u-topbar .sub { font-size: 12px; color: var(--faint); }
+.universal-app .u-spacer { flex: 1; }
+.universal-app .u-acct-filter {
+  background: var(--panel2); border: 1px solid var(--line); color: var(--txt);
+  padding: 8px 12px; border-radius: 8px; font-size: 13px;
+}
+.universal-app .u-scope-tag {
+  font-size: 12px; font-weight: 700; padding: 3px 11px; border-radius: 7px;
+  background: #152033; color: #8fb6ff; border: 1px solid #2a3b5c; white-space: nowrap;
+}
+.universal-app .u-pill {
+  font-size: 12px; padding: 5px 10px; border-radius: 20px;
+  background: var(--panel2); border: 1px solid var(--line); color: var(--muted);
+}
+.universal-app .u-pill .dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green); margin-right: 6px;
+}
+
+.universal-app .u-content { padding: 24px 26px; max-width: 1280px; }
+
+/* ── KPI cards (Today view) ──────────────────────────────── */
+.universal-app .u-kpis {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; margin-bottom: 24px;
+}
+.universal-app .u-kpi {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px;
+}
+.universal-app .u-kpi.hero {
+  border-color: #1f4a3c;
+  background: linear-gradient(180deg, var(--panel), #10231d);
+}
+.universal-app .u-kpi .label { font-size: 11px; color: var(--faint); font-weight: 600; line-height: 1.3; min-height: 28px; }
+.universal-app .u-kpi .val { font-size: 21px; font-weight: 700; margin-top: 4px; letter-spacing: -.3px; }
+.universal-app .u-kpi .delta { font-size: 11px; font-weight: 600; margin-top: 4px; }
+.universal-app .up { color: var(--green); }
+.universal-app .down { color: var(--red); }
+.universal-app .flat { color: var(--faint); }
+
+.universal-app .u-period-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.universal-app .u-period-bar .flabel { font-size: 12px; color: var(--faint); font-weight: 600; }
+.universal-app .u-period-note { font-size: 12px; color: var(--faint); margin-left: 4px; }
+
+@media (max-width: 1300px) { .universal-app .u-kpis { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 760px)  { .universal-app .u-kpis { grid-template-columns: repeat(2, 1fr); } }
+
+/* ── Section heads ───────────────────────────────────────── */
+.universal-app .u-section-head { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; }
+.universal-app .u-section-head h2 { font-size: 15px; font-weight: 650; }
+.universal-app .u-section-head .count {
+  background: var(--panel2); border: 1px solid var(--line); color: var(--muted);
+  font-size: 12px; padding: 1px 9px; border-radius: 20px;
+}
+.universal-app .u-section-head .hint { font-size: 12px; color: var(--faint); margin-left: auto; }
+
+/* ── Action queue ────────────────────────────────────────── */
+.universal-app .u-queue { display: flex; flex-direction: column; gap: 10px; }
+.universal-app .u-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; display: flex; align-items: center; gap: 16px;
+  transition: opacity .25s, transform .25s;
+}
+.universal-app .u-card.removing { opacity: 0; transform: translateX(20px); }
+.universal-app .u-sev { width: 4px; align-self: stretch; border-radius: 4px; flex: none; }
+.universal-app .u-sev.high { background: var(--red); }
+.universal-app .u-sev.med { background: var(--amber); }
+.universal-app .u-sev.low { background: var(--accent); }
+.universal-app .u-card .body { flex: 1; min-width: 0; }
+.universal-app .u-card .meta {
+  display: flex; align-items: center; gap: 8px; font-size: 12px;
+  color: var(--faint); margin-bottom: 3px; flex-wrap: wrap;
+}
+.universal-app .u-acct-tag {
+  background: var(--panel2); border: 1px solid var(--line);
+  padding: 1px 8px; border-radius: 6px; color: var(--muted); font-weight: 600;
+}
+.universal-app .u-card .title { font-weight: 600; font-size: 14px; }
+.universal-app .u-card .desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.universal-app .u-stake { text-align: right; flex: none; min-width: 96px; }
+.universal-app .u-stake .n { font-weight: 700; font-size: 15px; }
+.universal-app .u-stake .l { font-size: 11px; color: var(--faint); }
+
+.universal-app .u-roas-chip { font-weight: 700; padding: 1px 7px; border-radius: 6px; font-size: 12px; }
+.universal-app .u-roas-good { color: var(--green); background: var(--green-bg); }
+.universal-app .u-roas-warn { color: var(--amber); background: var(--amber-bg); }
+.universal-app .u-roas-bad { color: var(--red); background: var(--red-bg); }
+
+.universal-app .u-actions { display: flex; gap: 7px; flex: none; }
+.universal-app .u-btn {
+  border: 1px solid var(--line); background: var(--panel2); color: var(--txt);
+  padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.universal-app .u-btn:hover { border-color: var(--accent); }
+.universal-app .u-btn.danger { background: var(--red-bg); border-color: #5a2730; color: #ff909a; }
+.universal-app .u-btn.danger:hover { background: var(--red); color: #fff; border-color: var(--red); }
+.universal-app .u-btn.primary { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.universal-app .u-btn.primary:hover { background: var(--accent); }
+.universal-app .u-btn.ghost { background: transparent; }
+
+/* ── Tables (Accounts view) ──────────────────────────────── */
+.universal-app .u-table {
+  width: 100%; border-collapse: collapse; background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+}
+.universal-app .u-table th {
+  text-align: left; font-size: 12px; color: var(--faint); font-weight: 600;
+  padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--panel2);
+}
+.universal-app .u-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.universal-app .u-table tr:last-child td { border-bottom: none; }
+.universal-app .u-table tr.row:hover td { background: var(--panel2); }
+.universal-app .u-status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; }
+.universal-app .u-s-green { background: var(--green); }
+.universal-app .u-s-amber { background: var(--amber); }
+.universal-app .u-s-red { background: var(--red); }
+.universal-app .u-bar {
+  height: 6px; background: var(--panel2); border-radius: 4px; overflow: hidden;
+  width: 90px; display: inline-block; vertical-align: middle;
+}
+.universal-app .u-bar i { display: block; height: 100%; border-radius: 4px; }
+.universal-app .u-mini-link { color: var(--accent); text-decoration: none; font-weight: 600; cursor: pointer; }
+.universal-app .u-mini-link:hover { text-decoration: underline; }
+
+/* ── Rules ───────────────────────────────────────────────── */
+.universal-app .u-rules { display: flex; flex-direction: column; gap: 12px; }
+.universal-app .u-rule {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; display: flex; align-items: center; gap: 16px;
+}
+.universal-app .u-rule .logic { flex: 1; }
+.universal-app .u-rule .logic .name { font-weight: 650; margin-bottom: 4px; }
+.universal-app .u-rule .logic .cond {
+  font-size: 13px; color: var(--muted);
+  font-family: ui-monospace, Menlo, monospace;
+}
+.universal-app .u-rule .stats { font-size: 12px; color: var(--faint); text-align: right; min-width: 130px; }
+
+.universal-app .u-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.universal-app .u-seg button {
+  background: var(--panel2); border: none; color: var(--muted);
+  padding: 7px 12px; font-size: 12px; font-weight: 600;
+}
+.universal-app .u-seg button.on { background: var(--accent2); color: #fff; }
+.universal-app .u-seg button.on.auto { background: var(--red); }
+
+.universal-app .u-toggle {
+  width: 42px; height: 24px; border-radius: 20px; background: var(--panel2);
+  border: 1px solid var(--line); position: relative; flex: none; cursor: pointer;
+}
+.universal-app .u-toggle i {
+  position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+  border-radius: 50%; background: var(--faint); transition: .2s;
+}
+.universal-app .u-toggle.on { background: var(--green-bg); border-color: var(--green); }
+.universal-app .u-toggle.on i { left: 20px; background: var(--green); }
+
+/* ── Rule builder ────────────────────────────────────────── */
+.universal-app .u-builder {
+  background: linear-gradient(180deg, var(--panel), var(--panel2));
+  border: 1px solid var(--accent2); border-radius: var(--radius);
+  padding: 16px 18px; margin-bottom: 18px;
+}
+.universal-app .u-builder-title {
+  font-size: 12px; color: var(--accent); font-weight: 700;
+  text-transform: uppercase; letter-spacing: .5px; margin-bottom: 12px;
+}
+.universal-app .u-builder-line {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px;
+}
+.universal-app .u-builder-line .kw { color: var(--muted); }
+.universal-app .u-bsel {
+  background: var(--bg); border: 1px solid var(--line); color: var(--txt);
+  padding: 7px 9px; border-radius: 7px; font-size: 13px; font-weight: 600;
+}
+.universal-app .u-bsel.sm { padding: 7px 6px; font-weight: 700; }
+.universal-app .u-binp {
+  background: var(--bg); border: 1px solid var(--line); color: var(--txt);
+  padding: 7px 9px; border-radius: 7px; font-size: 13px; font-weight: 700;
+  width: 64px; text-align: center;
+}
+.universal-app .u-binp.xs { width: 42px; }
+.universal-app .u-builder-preview {
+  margin-top: 12px; font-size: 13px; color: var(--muted);
+  font-family: ui-monospace, Menlo, monospace; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px;
+}
+.universal-app .u-builder-preview b { color: var(--green); }
+
+.universal-app .u-scope-chip {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+  padding: 2px 9px; border-radius: 6px; margin-bottom: 6px;
+}
+.universal-app .u-sc-all { background: var(--panel2); color: var(--muted); border: 1px solid var(--line); }
+.universal-app .u-sc-account { background: #152033; color: #8fb6ff; border: 1px solid #2a3b5c; }
+.universal-app .u-sc-campaign { background: #1d1830; color: #b89bff; border: 1px solid #3a2f5c; }
+.universal-app .u-sc-adset { background: #10231d; color: #5fd6b0; border: 1px solid #1f4a3c; }
+.universal-app .u-rule .del {
+  color: var(--faint); font-size: 18px; background: none; border: none; padding: 0 4px;
+}
+.universal-app .u-rule .del:hover { color: var(--red); }
+.universal-app .u-rule.new-rule { animation: u-flash .9s ease; }
+@keyframes u-flash {
+  0%   { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91, 140, 255, .25); }
+  100% { border-color: var(--line); box-shadow: none; }
+}
+
+/* ── Activity feed ───────────────────────────────────────── */
+.universal-app .u-filter-bar {
+  display: flex; align-items: center; gap: 9px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.universal-app .u-filter-bar .flabel { font-size: 12px; color: var(--faint); font-weight: 600; }
+.universal-app .u-feed { display: flex; flex-direction: column; gap: 2px; }
+.universal-app .u-feed .date-group {
+  font-size: 11px; font-weight: 700; color: var(--faint);
+  text-transform: uppercase; letter-spacing: .5px; padding: 14px 14px 6px;
+}
+.universal-app .u-ev {
+  display: flex; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--line);
+}
+.universal-app .u-ev:hover { background: var(--panel); }
+.universal-app .u-ev .when { color: var(--faint); font-size: 12px; min-width: 78px; white-space: nowrap; }
+.universal-app .u-ev .who { font-size: 12px; color: var(--accent); min-width: 90px; }
+.universal-app .u-ev .what { flex: 1; font-size: 13px; }
+.universal-app .u-tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 5px; }
+.universal-app .u-tag.auto { background: var(--red-bg); color: #ff909a; }
+.universal-app .u-tag.manual { background: var(--panel2); color: var(--muted); }
+
+.universal-app .u-empty {
+  text-align: center; color: var(--faint); padding: 40px;
+  border: 1px dashed var(--line); border-radius: var(--radius);
+}
+
+.universal-app .u-banner {
+  background: var(--panel2); border: 1px solid var(--line);
+  border-left: 3px solid var(--amber); border-radius: 8px;
+  padding: 11px 14px; font-size: 12.5px; color: var(--muted); margin-bottom: 18px;
+}
+.universal-app .u-banner b { color: var(--txt); }

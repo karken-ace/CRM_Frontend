@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-bg text-text-primary font-sans antialiased;
+    font-size: 14px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2;
+  }
+
+  .btn-primary {
+    @apply bg-accent text-white hover:opacity-90;
+  }
+
+  .btn-secondary {
+    @apply bg-surface-2 border border-surface-border text-text-primary hover:bg-surface-border;
+  }
+
+  .card {
+    @apply bg-surface rounded-[14px] border border-surface-border;
+  }
+
+  .input {
+    @apply w-full px-3 py-2 border border-surface-border rounded-lg bg-surface text-text-primary placeholder-text-muted
+           focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent text-sm;
+  }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-5px); }
+}
+
+.animate-blink { animation: blink 2s infinite; }
+.animate-fade-up { animation: fadeUp 0.35s ease both; }
+.animate-typing-bounce { animation: typingBounce 1.2s infinite; }
