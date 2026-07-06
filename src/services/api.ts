@@ -457,8 +457,9 @@ class ApiService {
     return r.data;
   }
 
-  async getPortfolioKpis(period: PortfolioPeriod = 'last_7d'): Promise<PortfolioKpisResponse> {
-    const r = await this.api.get<PortfolioKpisResponse>(`/api/portfolio/kpis?period=${period}`);
+  async getPortfolioKpis(period: PortfolioPeriod = 'last_7d', agentId?: string): Promise<PortfolioKpisResponse> {
+    const scope = agentId && agentId !== 'all' ? `&agent_id=${encodeURIComponent(agentId)}` : '';
+    const r = await this.api.get<PortfolioKpisResponse>(`/api/portfolio/kpis?period=${period}${scope}`);
     return r.data;
   }
 
@@ -467,8 +468,9 @@ class ApiService {
     return r.data;
   }
 
-  async getPortfolioActionQueue(): Promise<PortfolioActionQueueResponse> {
-    const r = await this.api.post<PortfolioActionQueueResponse>('/api/portfolio/action-queue', {});
+  async getPortfolioActionQueue(agentId?: string): Promise<PortfolioActionQueueResponse> {
+    const body = agentId && agentId !== 'all' ? { agent_id: agentId } : {};
+    const r = await this.api.post<PortfolioActionQueueResponse>('/api/portfolio/action-queue', body);
     return r.data;
   }
 

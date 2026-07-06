@@ -42,23 +42,26 @@ function delta(cur: number, prev: number, lowerIsBetter = false): { text: string
 const UniversalToday: React.FC = () => {
   const { acct } = useUniversalScope();
   const queryClient = useQueryClient();
-  // Default to last_7d, not today: portfolio metrics are far more useful over a
-  // week, and accounts with sporadic/paused daily activity read as all-zero on
-  // a single day. Users can still switch to Today/Yesterday.
-  const [period, setPeriod] = useState<PortfolioPeriod>('last_7d');
+  // Default to last_30d: it's the widest window and the only one guaranteed to
+  // carry conversions/ROAS for accounts with sporadic or paused recent
+  // activity (today/last_7d can be all-zero). Users can switch to shorter
+  // periods for live accounts.
+  const [period, setPeriod] = useState<PortfolioPeriod>('last_30d');
   const [actingId, setActingId] = useState<string | null>(null);
 
+  // Both queries are keyed by `acct` so switching the topbar account refetches
+  // scoped data. 'all' → whole portfolio; an agent id → that account only.
   const kpisQuery = useQuery({
-    queryKey: ['portfolio', 'kpis', period],
-    queryFn: () => apiService.getPortfolioKpis(period),
+    queryKey: ['portfolio', 'kpis', period, acct],
+    queryFn: () => apiService.getPortfolioKpis(period, acct),
   });
 
   const queueQuery = useQuery({
-    queryKey: ['portfolio', 'action-queue'],
-    queryFn: () => apiService.getPortfolioActionQueue(),
+    queryKey: ['portfolio', 'action-queue', acct],
+    queryFn: () => apiService.getPortfolioActionQueue(acct),
   });
 
-  const items = (queueQuery.data?.items ?? []).filter(q => acct === 'all' || q.acct === acct);
+  const items = queueQuery.data?.items ?? [];
   const periodNote = PERIODS.find(p => p.key === period)?.note ?? '';
 
   const act = async (q: PortfolioQueueItem, label: string, actionType: 'pause' | 'activate') => {
