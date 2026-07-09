@@ -1,6 +1,5 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
 import { useAgent } from '../../contexts/AgentContext';
 import { apiService } from '../../services/api';
 import { showToast } from '../../components/Toast';
@@ -27,7 +26,6 @@ function condText(rule: AdSetRule): string {
 }
 
 const UniversalRules: React.FC = () => {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { agents } = useAgent();
 
@@ -82,19 +80,11 @@ const UniversalRules: React.FC = () => {
         <div className="u-builder-title">New rule</div>
         <div className="u-builder-line">
           <span className="kw" style={{ fontSize: 13 }}>
-            The portfolio-wide builder is wired up but rule creation across
-            scope levels (all / account / ad set) needs the upcoming{' '}
-            <b>scope_level</b> field on AdSetRule. For now, create rules from
-            an agent's workspace.
+            Portfolio-wide rule creation across scope levels (all / account /
+            ad set) is coming — it needs the <b>scope_level</b> field on
+            AdSetRule. Existing rules from every account are listed below; use
+            the <b>Alert / Auto</b> toggle to control how each one runs.
           </span>
-          <button
-            type="button"
-            className="u-btn primary"
-            style={{ marginLeft: 'auto' }}
-            onClick={() => navigate('/agents')}
-          >
-            Open Agents ↗
-          </button>
         </div>
       </div>
 

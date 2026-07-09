@@ -26,17 +26,29 @@ function fmtRoas(n: number): string {
 
 /** Percent delta between current and previous, with the arrow + up/down class
  *  the design uses. `lowerIsBetter` flips the good/bad colouring for cost
- *  metrics (a falling cost-per-result is an improvement). */
+ *  metrics (a falling cost-per-result is an improvement).
+ *
+ *  Guards against nonsensical percentages: when the previous value is zero,
+ *  or the two values straddle zero (e.g. net profit −829 → −12,866 relative
+ *  to a near-zero base, or profit crossing from loss to gain), a percentage
+ *  is meaningless/explosive — show a direction arrow only. Percentages are
+ *  also capped at 999% so a tiny base can't render "▼ 1452.8%". */
 function delta(cur: number, prev: number, lowerIsBetter = false): { text: string; cls: 'up' | 'down' | 'flat' } {
-  if (!prev) return { text: cur ? '—' : '—', cls: 'flat' };
-  const pct = ((cur - prev) / Math.abs(prev)) * 100;
-  if (Math.abs(pct) < 0.05) return { text: '± 0.0%', cls: 'flat' };
-  const rising = pct > 0;
+  const diff = cur - prev;
+  if (Math.abs(diff) < 1e-9) return { text: '± 0.0%', cls: 'flat' };
+  const rising = diff > 0;
   const good = lowerIsBetter ? !rising : rising;
-  return {
-    text: `${rising ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}%`,
-    cls: good ? 'up' : 'down',
-  };
+  const arrow = rising ? '▲' : '▼';
+  const cls = good ? 'up' : 'down';
+
+  // No usable base for a percentage: prev is ~0, or the sign flipped.
+  if (Math.abs(prev) < 1e-9 || (prev < 0) !== (cur < 0)) {
+    return { text: arrow, cls };
+  }
+  const pct = (diff / Math.abs(prev)) * 100;
+  if (Math.abs(pct) < 0.05) return { text: '± 0.0%', cls: 'flat' };
+  const shown = Math.abs(pct) >= 999 ? '>999%' : `${Math.abs(pct).toFixed(1)}%`;
+  return { text: `${arrow} ${shown}`, cls };
 }
 
 const UniversalToday: React.FC = () => {
@@ -48,6 +60,9 @@ const UniversalToday: React.FC = () => {
   // periods for live accounts.
   const [period, setPeriod] = useState<PortfolioPeriod>('last_30d');
   const [actingId, setActingId] = useState<string | null>(null);
+  // Session-local dismissals (Snooze / Keep watching). Not persisted — a
+  // refresh brings snoozed items back until snooze persistence is added.
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
   // Both queries are keyed by `acct` so switching the topbar account refetches
   // scoped data. 'all' → whole portfolio; an agent id → that account only.
@@ -61,10 +76,15 @@ const UniversalToday: React.FC = () => {
     queryFn: () => apiService.getPortfolioActionQueue(acct),
   });
 
-  const items = queueQuery.data?.items ?? [];
+  const items = (queueQuery.data?.items ?? []).filter(q => !dismissed.has(q.id));
+
+  const dismiss = (q: PortfolioQueueItem, label: string) => {
+    setDismissed(prev => new Set(prev).add(q.id));
+    showToast(`${label}: ${q.unit}`, 'success');
+  };
   const periodNote = PERIODS.find(p => p.key === period)?.note ?? '';
 
-  const act = async (q: PortfolioQueueItem, label: string, actionType: 'pause' | 'activate') => {
+  const act = async (q: PortfolioQueueItem, label: string, actionType: 'pause' | 'activate' | 'archive') => {
     setActingId(q.id);
     try {
       await apiService.executeRecommendationAction(q.acct, actionType, q.entity_id, undefined, q.entity_type);
@@ -161,7 +181,7 @@ const UniversalToday: React.FC = () => {
               <div className="n">{fmtCurrency(q.stake)}</div>
               <div className="l">at risk / wk</div>
             </div>
-            <div className="u-actions">{renderActions(q, act)}</div>
+            <div className="u-actions">{renderActions(q, act, dismiss)}</div>
           </div>
         ))}
       </div>
@@ -169,26 +189,34 @@ const UniversalToday: React.FC = () => {
   );
 };
 
-function renderActions(q: PortfolioQueueItem, act: (q: PortfolioQueueItem, label: string, t: 'pause' | 'activate') => void) {
+function renderActions(
+  q: PortfolioQueueItem,
+  act: (q: PortfolioQueueItem, label: string, t: 'pause' | 'activate' | 'archive') => void,
+  dismiss: (q: PortfolioQueueItem, label: string) => void,
+) {
   if (q.type === 'kill') {
+    // Bleeding / fatigued ad set: pause (reversible) or archive (permanent),
+    // both real Meta mutations; snooze dismisses it from the queue.
     return (
       <>
         <button type="button" className="u-btn danger" onClick={() => act(q, 'Paused', 'pause')}>Pause</button>
-        <button type="button" className="u-btn ghost" onClick={() => showToast('Snoozed (local only — snooze persistence not wired yet)', 'success')}>Snooze</button>
+        <button type="button" className="u-btn" onClick={() => act(q, 'Archived', 'archive')}>Archive</button>
+        <button type="button" className="u-btn ghost" onClick={() => dismiss(q, 'Snoozed')}>Snooze</button>
       </>
     );
   }
   if (q.type === 'budget') {
     return (
       <>
-        <button type="button" className="u-btn primary" onClick={() => showToast('Open Adjust budget dialog (not wired in v1)', 'success')}>Adjust budget</button>
+        <button type="button" className="u-btn primary" onClick={() => showToast('Budget editing opens in the account workspace (portfolio edit coming)', 'success')}>Adjust budget</button>
         <button type="button" className="u-btn danger" onClick={() => act(q, 'Paused', 'pause')}>Pause</button>
+        <button type="button" className="u-btn ghost" onClick={() => dismiss(q, 'Snoozed')}>Snooze</button>
       </>
     );
   }
   return (
     <>
-      <button type="button" className="u-btn" onClick={() => showToast('Marked as watching (local only)', 'success')}>Keep watching</button>
+      <button type="button" className="u-btn" onClick={() => dismiss(q, 'Marked watched')}>Keep watching</button>
       <button type="button" className="u-btn danger" onClick={() => act(q, 'Paused', 'pause')}>Pause</button>
     </>
   );
