@@ -23,6 +23,14 @@ function fmtNumber(n: number): string {
 function fmtRoas(n: number): string {
   return n > 0 ? `${n.toFixed(2)}×` : '—';
 }
+function syncedAgo(iso: string): string {
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 48) return `${hrs} hr${hrs === 1 ? '' : 's'} ago`;
+  return `${Math.round(hrs / 24)} days ago`;
+}
 
 /** Percent delta between current and previous, with the arrow + up/down class
  *  the design uses. `lowerIsBetter` flips the good/bad colouring for cost
@@ -115,6 +123,22 @@ const UniversalToday: React.FC = () => {
         <span className="u-period-note">{periodNote}</span>
       </div>
 
+      {kpisQuery.data && kpisQuery.data.disconnected.length > 0 && (() => {
+        const d = kpisQuery.data;
+        const names = d.disconnected.map(x => x.name).join(', ');
+        const allDisconnected = d.disconnected.length >= d.accounts_total;
+        return (
+          <div className="u-banner" style={{ borderLeftColor: 'var(--u-red, #ff5d6c)' }}>
+            <b>⚠ Meta disconnected</b> for {names || 'this account'}.
+            {allDisconnected
+              ? <> Live figures can't be fetched, so the metrics below are unavailable</>
+              : <> Figures below cover the connected account(s) only and exclude {names}</>}
+            {d.synced_at ? <> — last synced {syncedAgo(d.synced_at)}</> : null}.
+            {' '}Check the account's Meta app access.
+          </div>
+        );
+      })()}
+
       <div className="u-kpis">
         {kpisQuery.isLoading || !kpisQuery.data ? (
           Array.from({ length: 7 }).map((_, i) => (
@@ -126,6 +150,14 @@ const UniversalToday: React.FC = () => {
         ) : (() => {
           const k = kpisQuery.data.kpis;
           const p = kpisQuery.data.previous;
+          // Blank the figures only when the ENTIRE scope is disconnected (a
+          // single disconnected account, or every account down) — otherwise the
+          // aggregate reflects the still-connected accounts and is worth showing.
+          const allDisconnected = kpisQuery.data.disconnected.length >= kpisQuery.data.accounts_total;
+          if (allDisconnected) {
+            return ['Net profit','Revenue','Results','Cost per result','Registrations completed','Cost per registration','Results ROAS']
+              .map((label, i) => <Kpi key={label} hero={i === 0} label={label} v="—" />);
+          }
           return (
             <>
               <Kpi hero label="Net profit"              v={fmtCurrency(k.net_profit)}          d={delta(k.net_profit, p.net_profit)} />

@@ -501,6 +501,8 @@ export interface PortfolioAccount {
   target: number;
   flags: number;
   agent_status: string;
+  last_synced_at: string | null;
+  meta_connected: boolean;
 }
 export interface PortfolioAccountsResponse { accounts: PortfolioAccount[]; }
 
@@ -518,6 +520,9 @@ export interface PortfolioKpisResponse {
   period: PortfolioPeriod;
   note: string;
   synced_at: string | null;
+  meta_connected: boolean;
+  disconnected: { id: string; name: string }[];
+  accounts_total: number;
   kpis: PortfolioKpis;
   previous: PortfolioKpis;
 }
