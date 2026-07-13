@@ -457,13 +457,20 @@ class ApiService {
     return r.data;
   }
 
-  async getPortfolioKpis(period: PortfolioPeriod = 'last_7d'): Promise<PortfolioKpisResponse> {
-    const r = await this.api.get<PortfolioKpisResponse>(`/portfolio/kpis?period=${period}`);
+  async getPortfolioKpis(period: PortfolioPeriod = 'last_7d', agentId?: string): Promise<PortfolioKpisResponse> {
+    const scope = agentId && agentId !== 'all' ? `&agent_id=${encodeURIComponent(agentId)}` : '';
+    const r = await this.api.get<PortfolioKpisResponse>(`/api/portfolio/kpis?period=${period}${scope}`);
     return r.data;
   }
 
-  async getPortfolioActionQueue(): Promise<PortfolioActionQueueResponse> {
-    const r = await this.api.post<PortfolioActionQueueResponse>('/api/portfolio/action-queue', {});
+  async getPortfolioTargets(): Promise<PortfolioTargetsResponse> {
+    const r = await this.api.get<PortfolioTargetsResponse>('/api/portfolio/targets');
+    return r.data;
+  }
+
+  async getPortfolioActionQueue(agentId?: string): Promise<PortfolioActionQueueResponse> {
+    const body = agentId && agentId !== 'all' ? { agent_id: agentId } : {};
+    const r = await this.api.post<PortfolioActionQueueResponse>('/api/portfolio/action-queue', body);
     return r.data;
   }
 
@@ -494,19 +501,38 @@ export interface PortfolioAccount {
   target: number;
   flags: number;
   agent_status: string;
+  last_synced_at: string | null;
+  meta_connected: boolean;
 }
 export interface PortfolioAccountsResponse { accounts: PortfolioAccount[]; }
 
 export interface PortfolioKpis {
-  spend: number;
+  net_profit: number;
   revenue: number;
-  conversions: number;
-  cpa: number;
-  link_clicks: number;
-  cpc: number;
+  results: number;
+  cost_per_result: number;
+  registrations: number;
+  cost_per_registration: number;
   roas: number;
+  spend: number;
 }
-export interface PortfolioKpisResponse { period: PortfolioPeriod; kpis: PortfolioKpis; }
+export interface PortfolioKpisResponse {
+  period: PortfolioPeriod;
+  note: string;
+  synced_at: string | null;
+  meta_connected: boolean;
+  disconnected: { id: string; name: string }[];
+  accounts_total: number;
+  kpis: PortfolioKpis;
+  previous: PortfolioKpis;
+}
+
+export interface PortfolioTarget { id: string; name: string; agent_id?: string; campaign_id?: string; }
+export interface PortfolioTargetsResponse {
+  accounts: { id: string; name: string; status: string }[];
+  campaigns: PortfolioTarget[];
+  adsets: PortfolioTarget[];
+}
 
 export interface PortfolioQueueItem {
   id: string;

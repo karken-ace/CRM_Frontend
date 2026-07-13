@@ -14,6 +14,7 @@ export interface Agent {
   status: 'ONLINE' | 'OFFLINE';
   last_heartbeat_at?: string;
   allowed_ip?: string;
+  base_url?: string;
   bootstrap?: {
     token: string;
     docker_run: string;
@@ -24,6 +25,7 @@ export interface AgentCreate {
   name: string;
   user_id?: string;
   allowed_ip?: string;
+  base_url?: string;
 }
 
 export interface AdAccount {
